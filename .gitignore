@@ -1,0 +1,46 @@
+# Secrets, tokens & environment files
+.env
+.env.*
+!.env.example
+*.env
+*nordvpn_token*
+*pg_password*
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+cookies/
+
+# Runtime data, databases & logs
+data/
+runtime/
+logs/
+backups/
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-shm
+*.sqlite-wal
+*.log
+
+# Dependencies, virtualenvs & build artifacts
+node_modules/
+.venv/
+.venv-direct-x/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+dist/
+build/
+*.AppImage
+*.zip
+*.tar.gz
+
+# Editor / OS artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.tmp-*

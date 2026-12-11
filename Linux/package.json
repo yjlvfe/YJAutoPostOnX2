@@ -1,0 +1,65 @@
+{
+  "name": "yj-auto-post-on-x2-linux",
+  "version": "5.21.0",
+  "description": "Automated posting tool for X.com (Twitter) — AI tweet generation, CSV-based scheduling, Playwright automation",
+  "main": "dev/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:linux": "electron-builder --linux AppImage",
+    "audit": "node -e \"const {runAudit,printReport}=require('./dev/security/auditor');const r=runAudit();printReport(r);process.exit(r.status==='FAIL'?1:0);\"",
+    "postinstall": "electron-builder install-app-deps",
+    "rebuild:electron": "electron-builder install-app-deps"
+  },
+  "keywords": [
+    "electron",
+    "automation",
+    "x",
+    "twitter",
+    "ubuntu"
+  ],
+  "author": "Antigravity",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "better-sqlite3": "13.0.1",
+    "csv-parser": "^3.0.0",
+    "playwright": "^1.62.0",
+    "playwright-extra": "^4.3.6",
+    "puppeteer-extra-plugin-stealth": "^2.11.2",
+    "puppeteer-extra-plugin-user-data-dir": "file:vendor/puppeteer-extra-plugin-user-data-dir"
+  },
+  "devDependencies": {
+    "cross-env": "10.1.0",
+    "electron": "42.7.1",
+    "electron-builder": "^26.15.3"
+  },
+  "overrides": {
+    "puppeteer-extra-plugin-user-data-dir": "file:vendor/puppeteer-extra-plugin-user-data-dir"
+  },
+  "build": {
+    "appId": "com.yj.autopostonx2",
+    "productName": "YJAutoPostOnX2",
+    "publish": null,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "dev/**/*",
+      "package.json",
+      "!test/**/*"
+    ],
+    "asarUnpack": [
+      "**/*.node",
+      "**/node_modules/better-sqlite3/**/*"
+    ],
+    "linux": {
+      "target": "AppImage",
+      "category": "Utility"
+    }
+  },
+  "optionalDependencies": {
+    "onnxruntime-node": "^1.30.0"
+  }
+}

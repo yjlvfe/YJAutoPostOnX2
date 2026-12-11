@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "locale": "ar",
+  "updatedAt": "2026-11-16T00:00:00Z",
+  "dashboard": {
+    "caption": "لوحة التحكم والتشغيل",
+    "headers": ["القيمة", "البند"],
+    "states": {
+      "stopped": "متوقف",
+      "stopping": "جاري الإيقاف",
+      "running": "يعمل منذ ({elapsed})",
+      "preparing": "جاري تجهيز الحسابات"
+    },
+    "labels": {
+      "status": "حالة العمل",
+      "queueTotal": "المنشورات في الطابور",
+      "todaySuccess": "نجاح اليوم",
+      "todayFailed": "فشل إرسال مؤكد اليوم",
+      "todayPreDispatchRetries": "محاولات قبل الإرسال/إعادة المحاولة اليوم",
+      "failed": "المحاولات الفاشلة",
+      "succeeded": "المنشورات الناجحة",
+      "activeAccounts": "الحسابات الفعالة",
+      "nextPost": "المنشور التالي بعد",
+      "estimatedFinish": "الوقت المتوقع للانتهاء"
+    },
+    "values": {
+      "unavailable": "غير متاح",
+      "publishingNow": "جاري النشر الآن... ({seconds} ث)",
+      "missingNumber": "--",
+      "activeAccountsFormat": "{active}/{max}"
+    },
+    "buttons": {
+      "start": "🟢 تشغيل",
+      "stop": "🔴 إيقاف",
+      "refresh": "🔄 تحديث",
+      "refreshing": "⏳ جاري التحديث"
+    }
+  },
+  "accountTable": {
+    "caption": "إدارة الحسابات المفعلة",
+    "headers": ["#", "الحساب (@)", "الكوتا", "Exit IP", "الحالة"],
+    "emptyMessage": "لا توجد حسابات مضافة.",
+    "unverifiedUsername": "غير متحقق",
+    "statuses": {
+      "banned": "محظور",
+      "captcha": "كابتشا",
+      "disabled": "غير مفعل",
+      "enabled": "مفعل",
+      "refreshing": "جاري التحديث"
+    }
+  },
+  "notices": {
+    "stalePanel": "هذا الزر قديم. افتح {label} لعرض التحكم الحالي.",
+    "staleRefreshButton": "🔄 تحديث اللوحة",
+    "unknownCallback": "هذا الزر قديم. اختر من القائمة الحالية.",
+    "incompatibleCallback": "هذا الزر غير متوافق مع الإصدار الحالي. اضغط تحديث لعرض اللوحة الحالية.",
+    "defaultPanelLabel": "بدء العمل",
+    "accountsPanelLabel": "الحسابات",
+    "busyChecks": "الفحوص مشغولة حالياً؛ حاول مجدداً بعد اكتمال الفحوص الحالية.",
+    "preparingToast": "جاري التجهيز...",
+    "refreshingToast": "جاري التحديث...",
+    "stoppingToast": "جاري الإيقاف...",
+    "startCancelled": "تم إلغاء بدء الدورة.",
+    "actionFailed": "تعذر تنفيذ الإجراء. لم يبدأ النشر. حاول مجدداً أو اضغط رجوع."
+  },
+  "menus": {
+    "main": "القائمة الرئيسية",
+    "settings": "الإعدادات",
+    "accountsBrowse": "اختر الحساب لعرض إعداداته:",
+    "accountsToggle": "اختر الحسابات التي تريد تفعيلها (الحد الأقصى 5):",
+    "accountsEmpty": "لا توجد حسابات مسجلة في النظام حتى الآن. أرسل ملف Cookies بصيغة TXT/JSON لإضافة الحساب بعد التأكيد.",
+    "exportEmpty": "لا توجد روابط منشورات مؤكدة مسجلة لليوم حتى الآن."
+  }
+}

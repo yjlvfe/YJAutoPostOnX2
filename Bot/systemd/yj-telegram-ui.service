@@ -1,0 +1,55 @@
+# Dual-service split unit template (Telegram UI & Operator Control Plane).
+# Repository template only: NEVER install/enable/start automatically on the live host.
+#
+# Independent lifecycle from yj-x-engine.service:
+# - No PartOf/BindsTo on yj-x-engine.service so UI-only deploys and rollbacks
+#   never restart or interrupt the X publishing engine or Python child processes.
+# - No docker.service dependency and no DIRECT_X_PYTHON environment variable.
+# - Supports SIGHUP reload (`ExecReload`) for zero-downtime `templates_hot_reload`.
+
+[Unit]
+Description=YJ Auto Post on X - Telegram UI Service
+After=network-online.target postgresql.service
+Wants=network-online.target postgresql.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/yj-autopost-on-x2/runtime/ui/current/Bot
+# env.js / index.js hydrateEnvFromFile parses BOT_ENV_FILE without overriding pinned Environment= paths
+# (systemd EnvironmentFile= overrides Environment= regardless of line order).
+Environment=YJ_PROCESS_ROLE=ui
+Environment=NODE_ENV=production
+Environment=STORAGE_BACKEND=postgres
+Environment=BOT_RELEASE_BASE=/opt/yj-autopost-on-x2/runtime
+Environment=BOT_SHARED_DIR=/opt/yj-autopost-on-x2/runtime/shared
+Environment=BOT_APP_DIR=/opt/yj-autopost-on-x2/runtime/ui/current/Bot
+Environment=BOT_DATA_DIR=/opt/yj-autopost-on-x2/runtime/shared/data
+Environment=BOT_LOG_DIR=/opt/yj-autopost-on-x2/runtime/shared/logs
+Environment=BOT_ENV_FILE=/opt/yj-autopost-on-x2/runtime/shared/.env.local
+Environment=PGHOST=127.0.0.1
+Environment=PGPORT=5432
+Environment=PGUSER=yj_bot_app
+Environment=PGDATABASE=yj_autopost
+Environment=PG_PASSWORD_FILE=/opt/yj-autopost-on-x2/runtime/shared/data/secrets/pg_password
+Environment=SHUTDOWN_TIMEOUT_MS=15000
+ExecStart=/opt/yj-autopost-on-x2/runtime/ui/current/Bot/systemd/telegram-ui-launcher.sh
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=2
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=yj-telegram-ui
+KillMode=mixed
+KillSignal=SIGTERM
+# Aligned with UI SHUTDOWN_TIMEOUT_MS=15000 (15s margin for fastNavigation/PgStore flush).
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/yj-autopost-on-x2/runtime/shared/data /opt/yj-autopost-on-x2/runtime/shared/logs
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

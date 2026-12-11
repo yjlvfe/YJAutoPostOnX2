@@ -1,0 +1,40 @@
+# Reviewed deployment unit; offline verification never installs or restarts it.
+[Unit]
+Description=YJ Auto Post on X - Telegram Bot
+After=network-online.target docker.service postgresql.service
+Wants=network-online.target docker.service postgresql.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/yj-autopost-on-x2/Bot
+Environment=BOT_APP_DIR=/opt/yj-autopost-on-x2/Bot
+Environment=BOT_DATA_DIR=/opt/yj-autopost-on-x2/Bot/data
+Environment=NODE_ENV=production
+Environment=STORAGE_BACKEND=postgres
+# env.js owns private .env.local parsing; do not change dotenv semantics here.
+Environment=PGHOST=127.0.0.1
+Environment=PGPORT=5432
+Environment=PGUSER=yj_bot_app
+Environment=PGDATABASE=yj_autopost
+Environment=PG_PASSWORD_FILE=/opt/yj-autopost-on-x2/Bot/data/secrets/pg_password
+Environment=DIRECT_X_PYTHON=/opt/yj-autopost-on-x2/Bot/.venv-direct-x/bin/python
+Environment=NORDVPN_TOKEN_FILE=/opt/yj-autopost-on-x2/Bot/data/secrets/nordvpn_token
+ExecStart=/opt/yj-autopost-on-x2/Bot/systemd/telegram-bot-launcher.sh
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=yj-telegram-bot
+KillMode=mixed
+KillSignal=SIGTERM
+TimeoutStopSec=90
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/yj-autopost-on-x2/Bot/data
+ReadWritePaths=/opt/yj-autopost-on-x2/Bot/logs
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

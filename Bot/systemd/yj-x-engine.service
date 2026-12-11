@@ -1,0 +1,62 @@
+# Dual-service split unit template (X Publishing Engine).
+# Repository template only: NEVER install/enable/start automatically on the live host.
+#
+# TRANSITION PLAN FROM MONOLITH (yj-telegram-bot.service):
+# 1. Stage /opt/yj-autopost-on-x2/runtime/{shared,ui/releases,engine/releases,locks,state} and run
+#    explicit PG migrations (`node Bot/scripts/migrate_pg.js`) during maintenance window.
+# 2. Deploy identical pinned baseline SHA to both `ui/current` and `engine/current`.
+# 3. Stop monolith `yj-telegram-bot.service` cleanly (wait up to TimeoutStopSec=90 for drain).
+# 4. Install & start `yj-x-engine.service` first; verify PG schema guard + control_commands
+#    listener + zero Telegram getUpdates polling.
+# 5. Install & start `yj-telegram-ui.service`; verify SingleInstanceLock + Telegram polling
+#    + preserved dashboard panel callbacks.
+# 6. Keep `yj-pg-maintenance.timer` DISABLED until explicitly authorized by operator.
+# Rollback to monolith: stop `yj-telegram-ui.service` & `yj-x-engine.service`, start `yj-telegram-bot.service`.
+
+[Unit]
+Description=YJ Auto Post on X - X Engine Service
+After=network-online.target docker.service postgresql.service
+Wants=network-online.target docker.service postgresql.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/yj-autopost-on-x2/runtime/engine/current/Bot
+# env.js / index.js hydrateEnvFromFile parses BOT_ENV_FILE without overriding pinned Environment= paths
+# (systemd EnvironmentFile= overrides Environment= regardless of line order).
+Environment=YJ_PROCESS_ROLE=engine
+Environment=NODE_ENV=production
+Environment=STORAGE_BACKEND=postgres
+Environment=BOT_RELEASE_BASE=/opt/yj-autopost-on-x2/runtime
+Environment=BOT_SHARED_DIR=/opt/yj-autopost-on-x2/runtime/shared
+Environment=BOT_APP_DIR=/opt/yj-autopost-on-x2/runtime/engine/current/Bot
+Environment=BOT_DATA_DIR=/opt/yj-autopost-on-x2/runtime/shared/data
+Environment=BOT_LOG_DIR=/opt/yj-autopost-on-x2/runtime/shared/logs
+Environment=BOT_ENV_FILE=/opt/yj-autopost-on-x2/runtime/shared/.env.local
+Environment=PGHOST=127.0.0.1
+Environment=PGPORT=5432
+Environment=PGUSER=yj_bot_app
+Environment=PGDATABASE=yj_autopost
+Environment=PG_PASSWORD_FILE=/opt/yj-autopost-on-x2/runtime/shared/data/secrets/pg_password
+Environment=DIRECT_X_PYTHON=/opt/yj-autopost-on-x2/runtime/shared/.venv-direct-x/bin/python
+Environment=NORDVPN_TOKEN_FILE=/opt/yj-autopost-on-x2/runtime/shared/data/secrets/nordvpn_token
+Environment=SHUTDOWN_TIMEOUT_MS=80000
+ExecStart=/opt/yj-autopost-on-x2/runtime/engine/current/Bot/systemd/x-engine-launcher.sh
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=yj-x-engine
+KillMode=mixed
+KillSignal=SIGTERM
+# Aligned with engine ShutdownStateMachine totalBudgetMs=80000 (10s kernel safety margin).
+TimeoutStopSec=90
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/yj-autopost-on-x2/runtime/shared/data /opt/yj-autopost-on-x2/runtime/shared/logs
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
